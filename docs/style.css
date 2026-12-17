@@ -259,9 +259,18 @@ input:focus {
 }
 .filters .field button.clearFilters { margin: 0 !important; }
 
+/* iOS Safari zooms in on inputs with text smaller than 16px */
+@media (max-width: 659px) {
+  .filters input[type=text],
+  .filters select {
+    font-size: 16px;
+  }
+}
+
 @media (min-width: 660px) {
   .filters {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
   }
 }
@@ -334,6 +343,7 @@ tbody td {
   border: 1px solid #000;
   padding: 5px 10px;
   vertical-align: top;
+  overflow-wrap: anywhere;
 }
 .dark tbody td {
   border: 1px solid #444;
@@ -391,6 +401,39 @@ tbody td.wikidata {
 tbody td.wikidata div.viewlink {
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* On narrow screens, show each category row as a stacked card
+   instead of a 5-column table that is wider than the screen */
+@media screen and (max-width: 820px) {
+  table.summary:not(.warnings),
+  table.summary:not(.warnings) tbody,
+  table.summary:not(.warnings) tr,
+  table.summary:not(.warnings) td {
+    display: block;
+  }
+  table.summary:not(.warnings) {
+    width: 100%;
+    border: none;
+  }
+  table.summary:not(.warnings) thead {
+    display: none;
+  }
+  table.summary:not(.warnings) tbody tr {
+    border: 1px solid #000;
+    margin-bottom: 12px;
+  }
+  .dark table.summary:not(.warnings) tbody tr {
+    border: 1px solid #444;
+  }
+  table.summary:not(.warnings) tbody td {
+    border: none;
+    max-width: none;
+    max-height: none;
+  }
+  table.summary:not(.warnings) tbody td.logo {
+    display: inline-block;
+  }
 }
 
 .sociallinks svg.fa-instagram,
@@ -579,6 +622,18 @@ table.summary.warnings td.nowarn {
   color: #888;
   padding: 20px;
   font-style: italic;
+}
+
+/* Let the warnings table wrap so it fits narrow screens */
+@media screen and (max-width: 700px) {
+  table.summary.warnings {
+    width: 100%;
+  }
+  table.summary.warnings th.sortable,
+  table.summary.warnings td.type {
+    white-space: normal;
+    overflow-wrap: normal;
+  }
 }
 
 /* Subtle row tinting by warning category (light mode) */
