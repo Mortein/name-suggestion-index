@@ -71,11 +71,23 @@ export function Category() {
     }
   }
 
+  // Rows only redraw when their own props change (see `CategoryRow`).
+  // A hidden row doesn't need the highlight text, so leaving it out lets
+  // rows that stay hidden skip redrawing while the filters are typed.
   const rows = items.map(item => {
-    item.selected = (item.id === selectedID);
-    item.filtered = isItemFiltered(context, filters, item);
+    const filtered = isItemFiltered(context, filters, item);
     return (
-      <CategoryRow key={item.id} item={item} />
+      <CategoryRow
+        key={item.id}
+        item={item}
+        t={t} k={k} v={v}
+        tt={filtered ? undefined : filters.tt}
+        cc={filtered ? undefined : filters.cc}
+        filtered={filtered}
+        selected={item.id === selectedID}
+        wikidata={context.wikidata}
+        dissolved={context.dissolved}
+      />
     );
   });
 

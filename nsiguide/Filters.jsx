@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilter } from '@fortawesome/free-solid-svg-icons';
 
@@ -21,22 +21,22 @@ export function Filters() {
 
       <span className='field'>
         <label htmlFor='tt'>Text:</label>
-        <input type='text' id='tt' name='tt' autoCorrect='off' size='15' value={filters.tt || ''} onChange={filtersChanged} />
+        <DebouncedTextInput id='tt' name='tt' autoCorrect='off' size='15' value={params.tt || ''} onChange={val => setFilter('tt', val)} />
       </span>
 
       <span className='field'>
         <label htmlFor='cc'>Country Code:</label>
-        <input type='text' id='cc' name='cc' autoCorrect='off' maxLength='6' size='3' value={filters.cc || ''} onChange={filtersChanged} />
+        <DebouncedTextInput id='cc' name='cc' autoCorrect='off' maxLength='6' size='3' value={params.cc || ''} onChange={val => setFilter('cc', val)} />
       </span>
 
       <span className='field'>
         <label htmlFor='inc'>Incomplete:</label>
-        <input type='checkbox' id='inc' name='inc' checked={filters.inc === 'true'} onChange={filtersChanged} />
+        <input type='checkbox' id='inc' name='inc' checked={filters.inc === 'true'} onChange={e => setFilter('inc', e.target.checked ? 'true' : '')} />
       </span>
 
       <span className='field'>
         <label htmlFor='dis'>Dissolved:</label>
-        <input type='checkbox' id='dis' name='dis' checked={filters.dis === 'true'} onChange={filtersChanged} />
+        <input type='checkbox' id='dis' name='dis' checked={filters.dis === 'true'} onChange={e => setFilter('dis', e.target.checked ? 'true' : '')} />
       </span>
 
       <span className='field'>
@@ -48,23 +48,16 @@ export function Filters() {
 
 
 
-  function filtersChanged(event) {
-    let val;
-
-    if (event.target.type === 'checkbox') {
-      val = event.target.checked ? 'true' : '';
-    } else {
-      val = event.target.value || '';
-    }
-
-    const newParams = Object.assign({}, params); // copy
-    if (val) {
-      newParams[event.target.name] = val;
-    } else {
-      delete newParams[event.target.name];
-    }
-
-    setParams(newParams);
+  function setFilter(name, val) {
+    setParams(prevParams => {
+      const newParams = Object.assign({}, prevParams); // copy
+      if (val) {
+        newParams[name] = val;
+      } else {
+        delete newParams[name];
+      }
+      return newParams;
+    });
   }
 
 
@@ -81,3 +74,39 @@ export function Filters() {
   }
 
 };
+
+
+// A text input that shows each keystroke right away, but only calls `onChange`
+// once typing pauses, so the (slow) table filtering doesn't run on every key.
+const FILTER_DELAY_MS = 250;
+
+function DebouncedTextInput({ value, onChange, ...props }) {
+  const [text, setText] = useState(value);
+  const timer = useRef(null);
+  const lastSent = useRef(value);
+  const latestOnChange = useRef(onChange);
+  latestOnChange.current = onChange;
+
+  // Follow changes made elsewhere, like the Clear button or browser navigation,
+  // but not the echo of our own update, which would drop any newer keystrokes.
+  useEffect(() => {
+    if (value === lastSent.current) return;
+    window.clearTimeout(timer.current);
+    lastSent.current = value;
+    setText(value);
+  }, [value]);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function changed(event) {
+    const val = event.target.value || '';
+    setText(val);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      lastSent.current = val;
+      latestOnChange.current(val);
+    }, FILTER_DELAY_MS);
+  }
+
+  return <input type='text' {...props} value={text} onChange={changed} />;
+}

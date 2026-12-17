@@ -1,26 +1,25 @@
-import { useContext } from 'react';
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faUnlock, faLock } from '@fortawesome/free-solid-svg-icons'; // SSL local and Unlock icon.
-import { AppContext, getFilterParams, stripDiacritics } from './AppContext';
+import { stripDiacritics } from './AppContext';
 import { CategoryRowSocialLinks} from './CategoryRowSocialLinks';
 import { TREES } from './constants';
 
 
-export function CategoryRow(props) {
+// This takes everything it needs as props instead of reading `AppContext`,
+// so that `memo` can skip redrawing rows whose props haven't changed.
+// Category pages can have over a thousand rows, so this keeps filtering fast.
+export const CategoryRow = memo(function CategoryRow(props) {
   const item = props.item;
-  const context = useContext(AppContext);
-  if (context.isLoading()) return;
-
-  const params = context.params;
-  const t = params.t;
-  const k = params.k;
-  const v = params.v;
-  const filters = getFilterParams(params);   // filters are used here for highlighting
+  const t = props.t;
+  const k = props.k;
+  const v = props.v;
+  const filters = { tt: props.tt, cc: props.cc };   // filters are used here for highlighting
 
   // Determine dissolution date (if any)
-  const dissolvedInfo = context.dissolved[item.id];
+  const dissolvedInfo = props.dissolved[item.id];
   let dissolved;
   if (Array.isArray(dissolvedInfo)) {
     const first = dissolvedInfo[0]?.date;
@@ -31,8 +30,8 @@ export function CategoryRow(props) {
   }
 
   const rowClasses = [];
-  if (item.filtered) rowClasses.push('hide');
-  if (item.selected) rowClasses.push('selected');
+  if (props.filtered) rowClasses.push('hide');
+  if (props.selected) rowClasses.push('selected');
 
   // setup defaults for this tree..
   let n, kvn, tags, qid, overpassQuery;
@@ -172,7 +171,7 @@ relation['${k}'='${v}']${filter}
 }}`;
   }
 
-  const wd = context.wikidata[qid] || {};
+  const wd = props.wikidata[qid] || {};
   const label = wd.label || '';
   const description = wd.description ? '"' + wd.description + '"' : '';
   const identities = wd.identities || {};
@@ -301,7 +300,7 @@ relation['${k}'='${v}']${filter}
 
   function logo(src) {
     return src && (
-      <img className='logo' src={src}/>
+      <img className='logo' src={src} loading='lazy'/>
     );
   }
 
@@ -452,4 +451,4 @@ relation['${k}'='${v}']${filter}
 
     return result;
   }
-};
+});
