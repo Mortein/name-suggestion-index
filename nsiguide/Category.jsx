@@ -49,7 +49,7 @@ export function Category() {
   if (message) {
     return (
       <>
-      <div className='nav'><Link to={'index.html?' + qsString(backparams)}>↑ Back to {t}/</Link></div>
+      <div className='nav'><Link to={'/index.html?' + qsString(backparams)}>↑ Back to {t}/</Link></div>
       <CategoryInstructions/>
       <div className='summary'>
       {message}
@@ -105,7 +105,7 @@ export function Category() {
 
   return (
     <>
-    <div className='nav'><Link to={'index.html?' + qsString(backparams)}>↑ Back to {t}/</Link></div>
+    <div className='nav'><Link to={'/index.html?' + qsString(backparams)}>↑ Back to {t}/</Link></div>
     <CategoryInstructions/>
     <table className='summary'>
     <thead>
