@@ -4096,7 +4096,7 @@
     {
       "displayName": "Four Star Pizza",
       "id": "fourstarpizza-f334ca",
-      "locationSet": {"include": ["ie"]},
+      "locationSet": {"include": ["gb-nir", "ie"]},
       "tags": {
         "amenity": "fast_food",
         "brand": "Four Star Pizza",
@@ -7387,6 +7387,17 @@
         "cuisine": "salad",
         "diet:vegan": "yes",
         "diet:vegetarian": "yes",
+        "takeaway": "yes"
+      }
+    },
+    {
+      "displayName": "Mister York",
+      "locationSet": {"include": ["se"]},
+      "tags": {
+        "amenity": "fast_food",
+        "brand": "Mister York",
+        "brand:wikidata": "Q138500903",
+        "cuisine": "burger",
         "takeaway": "yes"
       }
     },
