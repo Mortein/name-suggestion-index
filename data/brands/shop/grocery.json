@@ -1,0 +1,23 @@
+{
+  "properties": {
+    "path": "brands/shop/grocery",
+    "exclude": {
+      "generic": ["^grocery$", "^ration store$"]
+    }
+  },
+  "items": [
+    {
+      "displayName": "Bin Inn",
+      "id": "bininn-ae62a3",
+      "locationSet": {"include": ["nz"]},
+      "tags": {
+        "brand": "Bin Inn",
+        "brand:wikidata": "Q110524077",
+        "bulk_purchase": "yes",
+        "name": "Bin Inn",
+        "reusable_packaging:accept": "yes",
+        "shop": "grocery"
+      }
+    }
+  ]
+}
